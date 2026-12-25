@@ -161,3 +161,7 @@ Sonnet has one or two sessions per task, too few for an interval; Lychee cost mo
 The transcripts led to map literals, `error_of(call)` for tests of failures, `for k, v in` over the result of a call, and clearer fixes. Errors of the compiler fell from 4.3 to 1.9 per session; the tokens did not change. After the last measurement `[]` was accepted where an optional list is expected.
 
 Three hidden checks were loosened after the first sessions, for both languages, because the task text could be read in two ways; all sessions were judged again with the final checks. The rows are in [results-haiku.jsonl](projects/results-haiku.jsonl) and [results-sonnet.jsonl](projects/results-sonnet.jsonl).
+
+## Edits by name, replayed
+
+[sessions/protocol.py](sessions/protocol.py) and [sessions/by_name.py](sessions/by_name.py) compute, without a model, what recorded sessions and real commits would have cost with `lychee context` and `lychee edit`; both use [sessions/replay.py](sessions/replay.py). The first needs the transcripts of the sessions, which are not in this repository. The results are in the Lychee repository, `docs/research/13-context-and-edits-by-name.md`.
