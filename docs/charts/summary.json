@@ -1,0 +1,207 @@
+[
+ {
+  "title": "Speed on Windows 11",
+  "rows": [
+   {
+    "name": "Calls and arithmetic",
+    "against": "Rust",
+    "ratio": 1.297879353917152,
+    "verdict": "ahead",
+    "said": "1.30× faster"
+   },
+   {
+    "name": "Allocation",
+    "against": "Go",
+    "ratio": 1.665619272060749,
+    "verdict": "ahead",
+    "said": "1.67× faster"
+   },
+   {
+    "name": "Text and maps",
+    "against": "Go",
+    "ratio": 2.6464138876199175,
+    "verdict": "ahead",
+    "said": "2.6× faster"
+   },
+   {
+    "name": "Closures and generics",
+    "against": "Rust",
+    "ratio": 0.9980547658237319,
+    "verdict": "level",
+    "said": "level"
+   },
+   {
+    "name": "Start-up",
+    "against": "Rust",
+    "ratio": 1.26984126984127,
+    "verdict": "ahead",
+    "said": "1.27× faster"
+   },
+   {
+    "name": "Primes, 12 threads",
+    "against": "Rust",
+    "ratio": 1.0121722846441947,
+    "verdict": "level",
+    "said": "level"
+   }
+  ]
+ },
+ {
+  "title": "Speed on Linux (WSL 2)",
+  "rows": [
+   {
+    "name": "Calls and arithmetic",
+    "against": "C (gcc)",
+    "ratio": 1.0038572806171648,
+    "verdict": "level",
+    "said": "level"
+   },
+   {
+    "name": "Allocation",
+    "against": "C (gcc)",
+    "ratio": 1.1885150812064966,
+    "verdict": "ahead",
+    "said": "1.19× faster"
+   },
+   {
+    "name": "Text and maps",
+    "against": "C (gcc)",
+    "ratio": 1.0423267326732673,
+    "verdict": "level",
+    "said": "level"
+   },
+   {
+    "name": "Closures and generics",
+    "against": "Rust",
+    "ratio": 1.1291269258987526,
+    "verdict": "ahead",
+    "said": "1.13× faster"
+   },
+   {
+    "name": "Start-up",
+    "against": "C (clang)",
+    "ratio": 1.1724137931034484,
+    "verdict": "ahead",
+    "said": "1.17× faster"
+   },
+   {
+    "name": "Primes, 12 threads",
+    "against": "Rust",
+    "ratio": 0.9947990543735225,
+    "verdict": "level",
+    "said": "level"
+   }
+  ]
+ },
+ {
+  "title": "Tokens to write the same program",
+  "rows": [
+   {
+    "name": "Inventory program",
+    "against": "Python",
+    "ratio": 1.162162162162162,
+    "verdict": "ahead",
+    "said": "1.16× fewer"
+   },
+   {
+    "name": "HTTP server",
+    "against": "Go",
+    "ratio": 1.271604938271605,
+    "verdict": "ahead",
+    "said": "1.27× fewer"
+   },
+   {
+    "name": "Data report",
+    "against": "Python",
+    "ratio": 1.0514705882352942,
+    "verdict": "level",
+    "said": "level"
+   }
+  ]
+ },
+ {
+  "title": "Network and cryptography",
+  "rows": [
+   {
+    "name": "HTTP requests/s, Windows",
+    "against": "Rust",
+    "ratio": 0.997,
+    "verdict": "level",
+    "said": "level"
+   },
+   {
+    "name": "HTTP requests/s, Linux",
+    "against": "Rust",
+    "ratio": 1.156,
+    "verdict": "ahead",
+    "said": "1.16× faster"
+   },
+   {
+    "name": "HTTP GET, kept connection",
+    "against": "Rust",
+    "ratio": 0.947,
+    "verdict": "level",
+    "said": "level"
+   },
+   {
+    "name": "HTTPS handshake, Linux",
+    "against": "Python+OpenSSL",
+    "ratio": 1.56,
+    "verdict": "ahead",
+    "said": "1.56× faster"
+   },
+   {
+    "name": "ChaCha20-Poly1305, Linux",
+    "against": "OpenSSL",
+    "ratio": 1.27,
+    "verdict": "ahead",
+    "said": "1.27× faster"
+   },
+   {
+    "name": "AES-128-GCM, Linux",
+    "against": "OpenSSL",
+    "ratio": 1.57,
+    "verdict": "ahead",
+    "said": "1.57× faster"
+   }
+  ]
+ },
+ {
+  "title": "Database, against SQLite",
+  "rows": [
+   {
+    "name": "100,000 inserts",
+    "against": "SQLite",
+    "ratio": 3.16,
+    "verdict": "ahead",
+    "said": "3.2× faster"
+   },
+   {
+    "name": "Indexed rows insert",
+    "against": "SQLite",
+    "ratio": 1.17,
+    "verdict": "ahead",
+    "said": "1.17× faster"
+   },
+   {
+    "name": "Single commits",
+    "against": "SQLite WAL",
+    "ratio": 0.986,
+    "verdict": "level",
+    "said": "level"
+   }
+  ]
+ },
+ {
+  "title": "Executable size",
+  "rows": [
+   {
+    "name": "Hello world, Linux",
+    "against": "C without libc",
+    "ratio": 1.84,
+    "verdict": "ahead",
+    "said": "1.84× smaller"
+   }
+  ]
+ }
+]

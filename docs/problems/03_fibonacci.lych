@@ -1,0 +1,42 @@
+// Fibonacci three ways: exact, modulo a prime by fast doubling, and with a thousand steps.
+import "std/big"
+
+const M = 1000000007
+
+fn fib(n int) Big {
+	a := big(0)
+	b := big(1)
+	for i in 0..n {
+		t := big_add(a, b)
+		a = b
+		b = t
+	}
+	return a
+}
+
+// F(n) and F(n + 1) modulo M.
+fn fib_pair(n int) []int {
+	if n == 0 { return [0, 1] }
+	p := fib_pair(n / 2)
+	a := p[0]
+	b := p[1]
+	c := a * ((2 * b - a + M) % M) % M
+	d := (a * a + b * b) % M
+	if n % 2 == 0 { return [c, d] }
+	return [d, (c + d) % M]
+}
+
+fn main() {
+	println("F(90) = ${big_text(fib(90))}")
+	println("F(10^18) mod ${M} = ${fib_pair(1000000000000000000)[0]}")
+	println("F(1000) = ${big_text(fib(1000))}")
+}
+
+test "small values" {
+	assert map([0, 1, 2, 3, 10, 20], fib) == map([0, 1, 1, 2, 55, 6765], x => big(x))
+	assert len(big_text(fib(1000))) == 209
+}
+
+test "fast doubling agrees" {
+	for n in 0..80 { assert big(fib_pair(n)[0]) == big_mod(fib(n), big(M)) }
+}

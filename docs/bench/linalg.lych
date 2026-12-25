@@ -1,0 +1,80 @@
+// std/linalg on random matrices, one line per operation: name, size, microseconds (the best
+// of several rounds). linalg.py runs it next to NumPy.
+import "std/linalg"
+
+fn rand(rows int, cols int) Mat {
+	m := zeros(rows, cols)
+	for i in 0..rows * cols { m.data[i] = random_float() - 0.5 }
+	return m
+}
+
+fn sym(n int) Mat {
+	a := rand(n, n)
+	return mat_add(a, transpose(a))
+}
+
+// The best time of one call of f, in microseconds, over rounds of at least 30 ms.
+fn bench(name str, n int, f fn() float) {
+	best := 1e18
+	keep := 0.0
+	reps := 1
+	round := 0
+	rounds := 9
+	while round < rounds {
+		t := time_ms()
+		for i in 0..reps { keep += f() }
+		d := time_ms() - t
+		if d < 30 && round == 0 {
+			reps *= 4
+			continue
+		}
+		best = min(best, float(d) * 1000.0 / float(reps))
+		if d > 300 { rounds = 3 }
+		round += 1
+	}
+	if keep == 0.123 { println("") }
+	println("${name} ${n} ${fmt(best, 3)}")
+}
+
+fn main() ! {
+	random_seed(1)
+	// "large" leaves out the small sizes, for the table with several threads.
+	large := contains(args(), "large")
+	for n in [4, 10, 30, 100, 300, 1000, 2000] {
+		if large && n < 300 || !large && n > 1000 { continue }
+		a := rand(n, n)
+		b := rand(n, n)
+		bench("matmul", n, fn() float { return matmul(a, b).data[0] })
+	}
+	if !large {
+		for n in [100, 1000, 100000] {
+			x := rand(1, n).data
+			y := rand(1, n).data
+			bench("dot", n, () => dot(x, y))
+		}
+	}
+	for n in [4, 30, 100, 300, 1000, 2000] {
+		if large && n < 300 || !large && n > 1000 { continue }
+		a := rand(n, n)
+		b := rand(1, n).data
+		bench("solve", n, () => (solve(a, b) or b)[0])
+	}
+	for n in [30, 100, 300, 1000] {
+		if large && n < 300 { continue }
+		a := rand(n, n)
+		s := sym(n)
+		p := matmul(transpose(a), a)
+		b := rand(1, n).data
+		tall := rand(4 * n, n)
+		right := rand(1, 4 * n).data
+		bench("solve_mat", n, () => (solve_mat(a, s) or a).data[0])
+		bench("inv", n, () => (inv(a) or a).data[0])
+		bench("cholesky", n, () => (cholesky(p) or a).data[0])
+		bench("qr", n, () => qr(a).r.data[0])
+		bench("lstsq", n, () => (lstsq(tall, right) or b)[0])
+		bench("eigh", n, () => (eigh(s) or Eigh{values: b, vectors: a}).values[0])
+		bench("svd", n, () => (svd(a) or Svd{u: a, s: b, vt: a}).s[0])
+		bench("eigvals", n, () => float(len(eigvals(a) or [])))
+		bench("eig", n, () => (eig(a) or Eig{re: a, im: a, values: []}).re.data[0])
+	}
+}

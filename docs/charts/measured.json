@@ -1,0 +1,150 @@
+{
+ "_about": "Figures measured earlier and published in docs/MEASUREMENTS.md, copied here so that the charts can draw them. Each block names the section it comes from. Edit them together.",
+ "http_server": {
+  "source": "docs/measurements/http-server.md",
+  "systems": {
+   "Windows 11": {
+    "Lychee": [
+     85600,
+     90000
+    ],
+    "Rust (std threads)": [
+     87000,
+     89900
+    ],
+    "Python 3.12": [
+     10400,
+     10600
+    ]
+   },
+   "Linux (WSL 2)": {
+    "Lychee": [
+     157000,
+     157600
+    ],
+    "Rust (std threads)": [
+     135600,
+     136400
+    ],
+    "Python 3.13": [
+     1400,
+     1400
+    ]
+   }
+  },
+  "notes": [
+   "Lychee 0.35.0, Ryzen 5 5600GT desktop, 24 December 2026, nothing else running; server on logical processors 0 to 3, load (docs/bench/http/load.rs) on 4 to 11.",
+   "Bars: lowest of five 10-second runs in turns (Python: three); thin line: up to the highest. Left out on Windows: one run of Lychee and one of Rust in which connections broke.",
+   "On Windows the loopback connection is the limit for both. Python's server on Linux waits 40 ms for a delayed acknowledgement. Go, Java and Node were not measured."
+  ]
+ },
+ "database": {
+  "source": "docs/MEASUREMENTS.md, Database",
+  "rows": {
+   "Insert in one transaction": [
+    91,
+    321,
+    288
+   ],
+   "Point reads": [
+    34,
+    292,
+    293
+   ],
+   "Full scan": [
+    12,
+    43,
+    46
+   ],
+   "1,000 scans of 100 keys": [
+    11,
+    34,
+    34
+   ],
+   "1,000 inserts, one commit each": [
+    487,
+    480,
+    2154
+   ],
+   "Indexed rows, one transaction": [
+    133,
+    167,
+    156
+   ],
+   "1,000 indexed queries, 100 rows": [
+    63,
+    73,
+    75
+   ],
+   "10,000 rows read by id": [
+    7,
+    30,
+    30
+   ],
+   "Query on a field without index": [
+    5,
+    4,
+    3
+   ]
+  },
+  "row_format": "[std/db ms, SQLite WAL ms, SQLite default journal ms]",
+  "notes": [
+   "AMD Ryzen 5 5600GT desktop, Linux (WSL 2), Lychee 0.35.0, SQLite 3.46.1 through Python 3.13's sqlite3; medians of five runs in turns, nothing else running.",
+   "Every SQLite call pays about 2.7 us of Python, which dominates point reads; SQLite called from C would be closer. No such comparison was made.",
+   "Both sides sync the disk at every commit. Sources: docs/bench/db.lych and docs/bench/db_sqlite.py."
+  ]
+ },
+ "summary_extra": [
+  [
+   "HTTP server, Windows (requests/s)",
+   0.997,
+   "vs Rust: 86.8k against 87.0k, medians"
+  ],
+  [
+   "HTTP server, Linux (requests/s)",
+   1.156,
+   "vs Rust: 157k against 136k, medians"
+  ],
+  [
+   "HTTP GET on a kept connection",
+   0.947,
+   "vs Rust: 55.1 us against 52.2 us, Linux"
+  ],
+  [
+   "HTTPS handshake, Linux",
+   1.56,
+   "vs Python+OpenSSL: 0.70 ms against 1.09 ms"
+  ],
+  [
+   "ChaCha20-Poly1305, Linux",
+   1.27,
+   "vs OpenSSL: 3,801 against 2,992 MB/s"
+  ],
+  [
+   "AES-128-GCM, Linux",
+   1.57,
+   "vs OpenSSL: 9,240 against 5,874 MB/s"
+  ],
+  [
+   "Database: 100,000 inserts",
+   3.16,
+   "vs SQLite: 91 against 288 ms"
+  ],
+  [
+   "Database: indexed rows insert",
+   1.17,
+   "vs SQLite: 133 against 156 ms"
+  ],
+  [
+   "Database: single commits",
+   0.986,
+   "vs SQLite WAL: 487 against 480 ms for 1,000"
+  ],
+  [
+   "Hello world executable size",
+   1.84,
+   "vs C without libc: 334 against 616 bytes"
+  ]
+ ],
+ "summary_extra_source": "docs/MEASUREMENTS.md, Scoreboard and the pages it names: all with 0.35.0 on one desktop, 24 December 2026"
+}
