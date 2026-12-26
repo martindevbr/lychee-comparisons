@@ -5,6 +5,7 @@
 | Folder | What is compared |
 |---|---|
 | [docs/bench](docs/bench) | speed: numbers, text, memory, threads, HTTP, HTTPS, databases, matrices |
+| [docs/bench/ten_programs](docs/bench/ten_programs) | ten everyday programs, written plainly in Lychee and in Rust |
 | [docs/tokens](docs/tokens) | how many tokens the same program takes in each language |
 | [docs/problems](docs/problems) | ten math and logic problems in Lychee and Python |
 | [docs/trials](docs/trials) | whole programs written by AI models in Lychee and in Python |

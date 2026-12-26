@@ -1,0 +1,377 @@
+// Ten small programs of the kind that people ask for every day, written plainly. src/main.rs is the same in Rust; both
+// print for each its name, the best time of seven rounds in ms, and its answer, which has to be the same.
+import "std/json"
+import "std/fs"
+
+struct Rng { x int }
+fn next(r Rng, n int) int {
+	r.x = (r.x * 1103515245 + 12345) & 2147483647
+	return (r.x >> 8) % n
+}
+
+// 1 word frequencies
+fn make_text(n int) str {
+	r := Rng{x: 1}
+	out := []
+	for i in 0..n {
+		a := next(r, 100)
+		w := "Word${next(r, a * a + 1)}"
+		if next(r, 5) == 0 { w += "," }
+		append(out, w)
+	}
+	return join(out, " ")
+}
+fn word_freq(text str) int {
+	counts := make(map[str]int)
+	for w in split(text, " ") {
+		word := lower(w)
+		if ends_with(word, ",") { word = word[..len(word) - 1] }
+		counts[word] = (counts[word] or 0) + 1
+	}
+	names := keys(counts)
+	sort(names, (a, b) => counts[a] > counts[b] || (counts[a] == counts[b] && a < b))
+	t := 0
+	for i, name in names[..10] { t += counts[name] * (i + 1) + len(name) }
+	return t + len(names)
+}
+
+// 2 CSV joined with JSON
+struct Customer { id int  name str  city str }
+fn make_json(n int) str {
+	cs := []
+	for i in 0..n { append(cs, Customer{id: i, name: "Customer ${i}", city: "City ${i % 37}"}) }
+	return json_encode(cs)
+}
+fn make_csv(n int, customers int) str {
+	r := Rng{x: 2}
+	out := ["order,customer,amount"]
+	for i in 0..n { append(out, "${i},${next(r, customers)},${next(r, 1000)}.${next(r, 90) + 10}") }
+	return join(out, "\n")
+}
+fn csv_json(csv str, js str) !int {
+	by_id := make(map[int]Customer)
+	for c in json_decode[[]Customer](js)? { by_id[c.id] = c }
+	totals := make(map[str]float)
+	for i, line in split(csv, "\n") {
+		if i == 0 { continue }
+		f := split(line, ",")
+		c := by_id[parse_int(f[1])?] or continue
+		totals[c.city] = (totals[c.city] or 0.0) + parse_float(f[2])?
+	}
+	t := 0
+	for city, sum in totals { t += round(sum * 100.0) % 1000 + len(city) }
+	return t
+}
+
+// 3 a log summed by hour
+fn make_log(n int) str {
+	r := Rng{x: 3}
+	out := []
+	for i in 0..n {
+		h := i * 24 / n
+		level := ["INFO", "WARN", "ERROR"][next(r, 3)]
+		append(out, "2026-01-05T${pad(h)}:${pad(next(r, 60))}:${pad(next(r, 60))} ${level} GET /api/items/${next(r, 1000)} ${next(r, 900)}ms")
+	}
+	return join(out, "\n")
+}
+fn pad(n int) str {
+	if n < 10 { return "0${n}" }
+	return "${n}"
+}
+struct Hour { count int  errors int  ms int }
+fn log_hours(log str) !int {
+	hours := make(map[str]Hour)
+	for line in split(log, "\n") {
+		parts := split(line, " ")
+		if len(parts) < 5 { continue }
+		hour := parts[0][..13]
+		if !has(hours, hour) { hours[hour] = Hour{} }
+		h := hours[hour]
+		h.count += 1
+		if parts[1] == "ERROR" { h.errors += 1 }
+		h.ms += parse_int(replace(parts[4], "ms", ""))?
+	}
+	t := 0
+	for hour, h in hours { t += h.count + h.errors * 3 + h.ms / h.count + len(hour) }
+	return t
+}
+
+// 4 text replaced in many files
+fn make_files(dir str, n int) ! {
+	r := Rng{x: 4}
+	for i in 0..n {
+		out := []
+		for _ in 0..800 { append(out, ["the", "old_name", "value", "=", "call(old_name)", "x"][next(r, 6)]) }
+		write_file("${dir}/f${i}.txt", join(out, " "))?
+	}
+}
+fn replace_files(dir str) !int {
+	changed := 0
+	for name in list_dir(dir)? {
+		if !ends_with(name, ".txt") { continue }
+		text := read_file("${dir}/${name}")?
+		new := replace(text, "old_name", "a_new_name")
+		if new != text {
+			write_file("${dir}/${name}.out", new)?
+			changed += len(new)
+		}
+	}
+	return changed
+}
+
+// 5 a tree of structs, walked and changed
+struct Node { name str  size int  children []Node }
+fn make_tree(r Rng, depth int) Node {
+	n := Node{name: "node${next(r, 1000)}", size: next(r, 100), children: []}
+	if depth > 0 {
+		for _ in 0..4 { append(n.children, make_tree(r, depth - 1)) }
+	}
+	return n
+}
+fn total(n Node) int {
+	t := n.size
+	for c in n.children { t += total(c) }
+	return t
+}
+fn change(n Node, by int) {
+	if n.size % 2 == 0 { n.size += by } else { n.size -= 1 }
+	n.children = filter(n.children, c => c.size != 13)
+	for c in n.children { change(c, by) }
+}
+fn tree(depth int) int {
+	root := make_tree(Rng{x: 5}, depth)
+	t := 0
+	for i in 0..5 {
+		change(root, i)
+		t += total(root)
+	}
+	return t
+}
+
+// 6 dates parsed and grouped
+struct Date { year int  month int  day int }
+fn make_dates(n int) []str {
+	r := Rng{x: 6}
+	out := []
+	for _ in 0..n { append(out, "${2000 + next(r, 30)}-${pad(next(r, 12) + 1)}-${pad(next(r, 28) + 1)}") }
+	return out
+}
+fn parse_date(s str) !Date {
+	p := split(s, "-")
+	if len(p) != 3 { fail "bad date: ${s}" }
+	return Date{year: parse_int(p[0])?, month: parse_int(p[1])?, day: parse_int(p[2])?}
+}
+fn weekday(d Date) int {
+	y := d.year
+	m := d.month
+	if m < 3 {
+		m += 12
+		y -= 1
+	}
+	return (d.day + (13 * (m + 1)) / 5 + y + y / 4 - y / 100 + y / 400) % 7
+}
+fn dates(xs []str) !int {
+	groups := make(map[str][]Date)
+	for s in xs {
+		d := parse_date(s)?
+		key := "${d.year}-${d.month}"
+		if !has(groups, key) { groups[key] = [] }
+		append(groups[key], d)
+	}
+	t := 0
+	for key, ds in groups { t += len(filter(ds, d => weekday(d) < 2)) * len(key) }
+	return t
+}
+
+// 7 a matrix of floats
+fn make_matrix(n int, seed int) [][]float {
+	r := Rng{x: seed}
+	rows := []
+	for _ in 0..n {
+		row := []
+		for _ in 0..n { append(row, float(next(r, 100)) / 10.0) }
+		append(rows, row)
+	}
+	return rows
+}
+fn multiply(a [][]float, b [][]float) [][]float {
+	n := len(a)
+	m := len(b[0])
+	out := []
+	for i in 0..n {
+		row := make([]float, m)
+		for j in 0..m {
+			s := 0.0
+			for k in 0..len(b) { s += a[i][k] * b[k][j] }
+			row[j] = s
+		}
+		append(out, row)
+	}
+	return out
+}
+fn matrix(a [][]float, b [][]float) int {
+	c := multiply(a, b)
+	t := 0.0
+	for i in 0..len(c) { t += c[i][i] }
+	return round(t)
+}
+
+// 8 deduplication by several fields
+struct Person { first str  last str  year int  note str }
+struct Key { first str  last str  year int }
+fn make_people(n int) []Person {
+	r := Rng{x: 8}
+	out := []
+	for i in 0..n { append(out, Person{first: "First${next(r, 60)}", last: "Last${next(r, 60)}", year: 1950 + next(r, 20), note: "note ${i}"}) }
+	return out
+}
+fn dedupe(ps []Person) int {
+	seen := make(map[Key]bool)
+	out := []
+	for p in ps {
+		key := Key{first: p.first, last: p.last, year: p.year}
+		if has(seen, key) { continue }
+		seen[key] = true
+		append(out, p)
+	}
+	return len(out) * 7 + len(out[len(out) - 1].note)
+}
+
+// 9 a small tokenizer
+enum Token {
+	Num(float)
+	Name(str)
+	Word(str)
+	Text(str)
+	Op(str)
+}
+fn make_source(n int) str {
+	out := []
+	for i in 0..n { append(out, "let value${i} = (x${i % 9} + 3.25) * ${i} // a comment\nif value${i} >= 10 { print(\"big ${i}\") }") }
+	return join(out, "\n")
+}
+fn tokenize(s str) ![]Token {
+	words := ["let", "if", "else", "while", "fn", "return"]
+	out := []
+	i := 0
+	while i < len(s) {
+		c := s[i]
+		if is_space(c) {
+			i += 1
+		} else if c == '/' && i + 1 < len(s) && s[i + 1] == '/' {
+			while i < len(s) && s[i] != '\n' { i += 1 }
+		} else if is_digit(c) {
+			start := i
+			while i < len(s) && (is_digit(s[i]) || s[i] == '.') { i += 1 }
+			append(out, Num(parse_float(s[start..i])?))
+		} else if is_letter(c) {
+			start := i
+			while i < len(s) && (is_letter(s[i]) || is_digit(s[i])) { i += 1 }
+			w := s[start..i]
+			if contains(words, w) { append(out, Word(w)) } else { append(out, Name(w)) }
+		} else if c == '"' {
+			end := find_from(s, "\"", i + 1)
+			if end < 0 { fail "text without an end at ${i}" }
+			append(out, Text(s[i + 1..end]))
+			i = end + 1
+		} else {
+			n := 1
+			if i + 1 < len(s) && contains([">=", "<=", "==", "!="], s[i..i + 2]) { n = 2 }
+			append(out, Op(s[i..i + n]))
+			i += n
+		}
+	}
+	return out
+}
+fn tokens(src str) !int {
+	t := 0
+	for tok in tokenize(src)? {
+		match tok {
+			Num(x) { t += int(x) }
+			Name(s) { t += len(s) }
+			Word(s) { t += len(s) * 2 }
+			Text(s) { t += len(s) * 3 }
+			Op(s) { t += len(s) * 5 }
+		}
+	}
+	return t
+}
+
+// 10 a report
+struct Line { name str  count int  price float }
+fn make_lines(n int) []Line {
+	r := Rng{x: 10}
+	out := []
+	for i in 0..n { append(out, Line{name: "Product ${i}", count: next(r, 100), price: float(next(r, 10000)) / 100.0}) }
+	return out
+}
+fn report(ls []Line) int {
+	out := "Report\n"
+	total := 0.0
+	for i, l in ls {
+		sum := float(l.count) * l.price
+		total += sum
+		out += "${pad_left(str(i + 1), 5)} ${pad_right(l.name, 16)} ${pad_left(str(l.count), 4)} x ${pad_left(fmt(l.price, 2), 8)} = ${pad_left(fmt(sum, 2), 10)}\n"
+	}
+	out += "Total: ${fmt(total, 2)}\n"
+	t := len(out)
+	for c in out { t += int(c) }
+	return t
+}
+
+fn shown(name str, reps int, f fn() int) {
+	best := 1 << 60
+	r := 0
+	for _ in 0..7 {
+		t := time_ms()
+		for _ in 0..reps { r = f() }
+		best = min(best, time_ms() - t)
+	}
+	println("${name} ${float(best) / float(reps)} ${r}")
+}
+
+fn main() ! {
+	only := args()
+	want := (n str) => len(only) == 0 || contains(only, n)
+	if want("word_freq") {
+		text := make_text(200000)
+		shown("word_freq", 10, () => word_freq(text))
+	}
+	if want("csv_json") {
+		js := make_json(5000)
+		csv := make_csv(50000, 5500)
+		shown("csv_json", 10, () => csv_json(csv, js) or -1)
+	}
+	if want("log_hours") {
+		log := make_log(50000)
+		shown("log_hours", 10, () => log_hours(log) or -1)
+	}
+	if want("replace_files") {
+		dir := make_temp_dir()?
+		make_files(dir, 100)?
+		shown("replace_files", 1, () => replace_files(dir) or -1)
+		delete_tree(dir)?
+	}
+	if want("tree") { shown("tree", 10, () => tree(7)) }
+	if want("dates") {
+		ds := make_dates(100000)
+		shown("dates", 5, () => dates(ds) or -1)
+	}
+	if want("matrix") {
+		a := make_matrix(200, 7)
+		b := make_matrix(200, 77)
+		shown("matrix", 10, () => matrix(a, b))
+	}
+	if want("dedupe") {
+		ps := make_people(100000)
+		shown("dedupe", 10, () => dedupe(ps))
+	}
+	if want("tokens") {
+		src := make_source(10000)
+		shown("tokens", 10, () => tokens(src) or -1)
+	}
+	if want("report") {
+		ls := make_lines(20000)
+		shown("report", 10, () => report(ls))
+	}
+}
